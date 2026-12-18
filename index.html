@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#172a27"><title>領地侵略シミュレーション Ver.0.4.2</title>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#172a27"><title>領地侵略シミュレーション Ver.0.5</title>
 <style>
 *{box-sizing:border-box}html,body{height:100%;margin:0}body{font:14px system-ui,-apple-system,sans-serif;color:#eaf7ee;background:#101e1c}.app{height:100%;min-height:380px;display:flex;flex-direction:column}.top{background:#172e29;padding:12px 15px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid #4c7566}h1{font-size:18px;margin:0}small{color:#b9d1c5}.tag{border:1px solid #668979;border-radius:20px;padding:4px 9px;font-size:12px;color:#c9ead8}.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.tools button,.tools input{font:inherit;border:1px solid #6d9282;border-radius:9px;padding:8px 10px;background:#284b40;color:#fff}.tools button{cursor:pointer}.tools button:hover{background:#376652}.tools button:focus-visible,canvas:focus-visible{outline:3px solid #ffd071}.tools input{width:110px}.layout{display:flex;flex:1;min-height:0}.stage{position:relative;flex:1;min-width:0;background:#19342b;overflow:hidden;touch-action:none}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}canvas.dragging{cursor:grabbing}.legend{position:absolute;left:12px;bottom:12px;background:#132921e8;border:1px solid #527562;border-radius:12px;padding:9px 12px;font-size:12px;pointer-events:none;line-height:1.8}.sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}.side{width:265px;background:#162c26;border-left:1px solid #456758;padding:15px;overflow:auto}.side h2{font-size:16px;margin:4px 0 12px}.metric{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #375548;padding:9px 0}.metric strong{color:#e9cf91}.hint{color:#bdd1c3;font-size:12px;line-height:1.7}.card{background:#234238;border-radius:11px;padding:12px;margin-top:14px}.cmd{font:inherit;background:#3d735b;border:1px solid #8cb99e;border-radius:8px;color:#fff;padding:8px;cursor:pointer}.cmd:focus-visible{outline:3px solid #ffd071}.footer{padding:8px 13px;background:#10231e;color:#b4cbbf;font-size:12px}.note{color:#ffdf9a}.muted{color:#a9c2b6}@media(max-width:720px){.top{padding:9px 11px}.layout{flex-direction:column}.side{width:auto;max-height:190px;border-left:0;border-top:1px solid #456758;padding:9px 12px}.side h2{display:none}.side .card{margin:6px 0}.metric{padding:5px 0}.legend{bottom:7px;left:7px;padding:5px 8px}.stage{min-height:230px}}
 </style><style>
@@ -49,15 +49,19 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10231e}
 .rotatePrompt strong{display:block;font-size:19px;margin-bottom:12px}.rotatePrompt p{line-height:1.6}
 .rotatePrompt button{padding:11px 20px;background:#d2a35c;color:#17271e;border:0;border-radius:9px;font-weight:700}
 @media(orientation:landscape){.rotatePrompt{display:none!important}}
-</style></head><body><div class="app"><div id="rotatePrompt" class="rotatePrompt" hidden role="status"><div class="box"><strong>↻ 横向きでのプレイをおすすめします</strong><p>iPhoneを横向きにしてください。画面を回転してもマップの形は維持されます。</p><button type="button" id="continuePortrait">縦向きのまま続ける</button></div></div><header class="top" id="headerControls"><button class="overlayClose" id="closeSettings" type="button">閉じる ×</button><div><h1>🛡️ 領地侵略シミュレーション <span class="tag">Ver.0.4.2</span></h1><small>六角形マップ・兵の出撃／移動／帰還の試作</small></div><div class="tools"><label for="seed">シード</label><input id="seed" value="20261219" inputmode="numeric" aria-label="乱数シード"><button type="button" id="regen">マップ再生成</button><button type="button" id="home">拠点へ戻る</button><button type="button" id="zoomIn">＋</button><button type="button" id="zoomOut">－</button></div></header><div class="layout"><div class="stage" id="stage"><div class="floatbar" aria-label="ゲーム操作"><button type="button" id="menuToggle" aria-expanded="false" aria-controls="headerControls">☰ 設定</button><button type="button" id="panelToggle" aria-expanded="false" aria-controls="sidePanel">⚔ 出撃</button><button type="button" id="compactHome">⌖</button><button type="button" id="compactPause">Ⅱ</button></div><button class="logToggle" id="logToggle" type="button" aria-expanded="false">ログ</button><div class="logPanel" id="logPanel" hidden role="log" aria-live="off"></div><canvas id="map" tabindex="0" aria-label="六角形マップ。ドラッグで移動、ホイールまたはピンチで拡大縮小"></canvas><div class="legend"><div><span class="sw" style="background:#68bd91"></span>自軍　<span class="sw" style="background:#db7b70"></span>敵軍　<span class="sw" style="background:#d4bb80"></span>中立</div><div>◆ 主拠点　● 配下／中立拠点</div></div></div><aside class="side" id="sidePanel"><button class="overlayClose" id="closePanel" type="button">閉じる ×</button><h2>マップ情報</h2><div class="metric"><span>区画</span><strong>64 × 64</strong></div><div class="metric"><span>生成済み区画</span><strong id="regions">1</strong></div><div class="metric"><span>勢力</span><strong id="factions">-</strong></div><div class="metric"><span>拠点</span><strong id="bases">-</strong></div><div class="metric"><span>倍率</span><strong id="scale">100%</strong></div><div class="card commandCard"><strong>出撃指示</strong><p class="hint">自軍の拠点を出撃元として、マップ上の別の拠点をタップして目標に指定します。</p>
+</style><style id="tap-guard">
+button,select,input,label,.cmd,.quickTroops{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+input,select{font-size:16px}
+</style></head><body><div class="app"><div id="rotatePrompt" class="rotatePrompt" hidden role="status"><div class="box"><strong>↻ 横向きでのプレイをおすすめします</strong><p>iPhoneを横向きにしてください。画面を回転してもマップの形は維持されます。</p><button type="button" id="continuePortrait">縦向きのまま続ける</button></div></div><header class="top" id="headerControls"><button class="overlayClose" id="closeSettings" type="button">閉じる ×</button><div><h1>🛡️ 領地侵略シミュレーション <span class="tag">Ver.0.5</span></h1><small>六角形マップ・兵の出撃／移動／帰還の試作</small></div><div class="tools"><label for="seed">シード</label><input id="seed" value="20261219" inputmode="numeric" aria-label="乱数シード"><button type="button" id="regen">マップ再生成</button><button type="button" id="home">拠点へ戻る</button><button type="button" id="zoomIn">＋</button><button type="button" id="zoomOut">－</button></div></header><div class="layout"><div class="stage" id="stage"><div class="floatbar" aria-label="ゲーム操作"><button type="button" id="menuToggle" aria-expanded="false" aria-controls="headerControls">☰ 設定</button><button type="button" id="panelToggle" aria-expanded="false" aria-controls="sidePanel">⚔ 出撃</button><button type="button" id="compactHome">⌖</button><button type="button" id="compactPause">Ⅱ</button></div><button class="logToggle" id="logToggle" type="button" aria-expanded="false">ログ</button><div class="logPanel" id="logPanel" hidden role="log" aria-live="off"></div><canvas id="map" tabindex="0" aria-label="六角形マップ。ドラッグで移動、ホイールまたはピンチで拡大縮小"></canvas><div class="legend"><div><span class="sw" style="background:#68bd91"></span>自軍　<span class="sw" style="background:#db7b70"></span>敵軍　<span class="sw" style="background:#d4bb80"></span>中立</div><div>◆ 主拠点　● 配下／中立拠点</div></div></div><aside class="side" id="sidePanel"><button class="overlayClose" id="closePanel" type="button">閉じる ×</button><h2>マップ情報</h2><div class="metric"><span>区画</span><strong>64 × 64</strong></div><div class="metric"><span>生成済み区画</span><strong id="regions">1</strong></div><div class="metric"><span>勢力</span><strong id="factions">-</strong></div><div class="metric"><span>拠点</span><strong id="bases">-</strong></div><div class="metric"><span>倍率</span><strong id="scale">100%</strong></div><div class="card commandCard"><strong>出撃指示</strong><p class="hint">自軍の拠点を出撃元として、マップ上の別の拠点をタップして目標に指定します。</p>
 <div class="metric"><span>出撃元</span><strong id="originLabel">自軍主拠点</strong></div>
 <div class="metric"><span>防衛力</span><strong id="defenseLabel">-</strong></div>
 <div class="metric"><span>目標</span><strong id="targetLabel">未選択</strong></div><label class="hint" for="targetSelect">目標拠点を選択</label><select id="targetSelect" aria-label="目標拠点" style="width:100%;margin:5px 0 9px;padding:9px;background:#102a23;color:#fff;border:1px solid #719985;border-radius:8px"><option value="">目標を選んでください</option></select>
 <p class="hint" id="reserveHint">現在の防衛力の10%を残して出撃します。</p><label class="hint" for="troopCount">出撃人数</label><input id="troopCount" type="number" min="1" max="12000" value="30" step="1" style="width:100%;margin:5px 0 8px;background:#102a23;color:#fff;border:1px solid #719985;border-radius:7px;padding:8px">
 <div class="quickTroops" role="group" aria-label="防衛力に対する出撃割合"><button type="button" data-percent="25">25%</button><button type="button" data-percent="50">50%</button><button type="button" data-percent="100">100%</button></div>
 <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="cmd" id="launch" type="button">出撃</button><button class="cmd" id="retreat" type="button">全兵撤退</button><button class="cmd" id="pause" type="button">一時停止</button></div>
-<div class="metric"><span>移動中の兵</span><strong id="unitCount">0</strong></div><div class="metric"><span>経過時間</span><strong id="elapsed">0.0秒</strong></div><p class="hint" id="commandStatus" aria-live="polite">目標拠点を選んでください。</p></div>
-<div class="card metricsCard"><strong>負荷計測（Ver.0.4.2）</strong>
+<div class="metric"><span>移動中の兵</span><strong id="unitCount">0</strong></div><div class="metric"><span>経過時間</span><strong id="elapsed">0.0秒</strong></div><div class="metric"><span>拠点戦闘判定</span><strong id="battles">0</strong></div><div class="metric"><span>占領した拠点</span><strong id="captures">0</strong></div><p class="hint" id="commandStatus" aria-live="polite">目標拠点を選んでください。</p></div>
+<div class="card metricsCard"><strong>負荷計測（Ver.0.5）</strong>
 <div class="metric"><span>FPS</span><strong id="metricFps">--</strong></div>
 <div class="metric"><span>更新時間</span><strong id="metricTick">-- ms</strong></div>
 <div class="metric"><span>描画時間</span><strong id="metricDraw">-- ms</strong></div>
@@ -70,19 +74,19 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10231e}
 <div><button class="cmd" type="button" id="loadConfig">コードを読み込む</button><button class="cmd" type="button" id="safeMode">安全設定</button></div>
 <p class="hint" id="metricStatus" aria-live="polite">計測は約1秒ごとに更新します。</p>
 </div>
-<div class="card"><strong id="selected">マスをタップして選択</strong><p id="detail" class="hint">自軍の主拠点を中心に表示します。ピンチ／ホイールで拡大縮小できます。</p></div><p class="hint">初期表示はプレイヤー主拠点を含む1区画です。視界に応じた隣接区画の生成は後続バージョンで実装します。</p><p class="hint note">Ver.0.4.2では兵の移動と防衛力の増減を確認できます。戦闘・拠点占領・敵AIは未実装です。PWAには対応しています。負荷計測と手動の安全設定を追加しました。</p></aside></div><footer class="footer">PC: ドラッグ／ホイール　iPhone: 1本指ドラッグ／2本指ピンチ　マスをタップすると情報を表示</footer></div>
+<div class="card"><strong id="selected">マスをタップして選択</strong><p id="detail" class="hint">自軍の主拠点を中心に表示します。ピンチ／ホイールで拡大縮小できます。</p></div><p class="hint">初期表示はプレイヤー主拠点を含む1区画です。視界に応じた隣接区画の生成は後続バージョンで実装します。</p><p class="hint note">Ver.0.5では兵の移動と防衛力の増減を確認できます。拠点攻撃・占領は試作実装済み。野戦・敵AIは未実装です。PWAには対応しています。負荷計測と手動の安全設定を追加しました。</p></aside></div><footer class="footer">PC: ドラッグ／ホイール　iPhone: 1本指ドラッグ／2本指ピンチ　マスをタップすると情報を表示</footer></div>
 <div class="recovery" id="recovery" hidden><section class="recovery-box" role="dialog" aria-modal="true" aria-labelledby="recoveryTitle"><h2 id="recoveryTitle">前回の動作が中断された可能性があります</h2><p id="recoveryInfo">前回の記録を確認してください。</p><button type="button" id="recoverPrevious">前回の設定で起動</button><button type="button" id="recoverReduced">制限を強めて起動（100体）</button><button type="button" id="recoverDefault">初期設定で起動（12,000体）</button></section></div>
 <script>
 (()=>{'use strict';
 const N=64, R=15, DX=Math.sqrt(3)*R,DY=1.5*R, canvas=document.getElementById('map'),ctx=canvas.getContext('2d'),stage=document.getElementById('stage');
 const $=id=>document.getElementById(id);let seed=20261219,cellOwners=new Int16Array(N*N),bases=[],factions=[],selected=null,scale=1,offsetX=0,offsetY=0,viewW=0,viewH=0,dpr=1,dragged=false,pointers=new Map(),gesture=null,down=null,needsDraw=false,originBase=null,targetBase=null,simTime=0,paused=false,simAccumulator=0,lastFrame=0,activeUnits=0;
 const CAP=12000,ux=new Float32Array(CAP),uy=new Float32Array(CAP),tx=new Float32Array(CAP),ty=new Float32Array(CAP),speed=new Float32Array(CAP),owner=new Int16Array(CAP),source=new Int16Array(CAP),destination=new Int16Array(CAP),state=new Uint8Array(CAP),unitSeed=new Uint32Array(CAP);
-const FIXED_DT=1/20;let launchSerial=0,unitLimit=12000,frameCount=0,frameWindow=0,longFrames=0,maxFrame=0,drawCost=0,tickCost=0,metricLast=0,safeStartup=new URLSearchParams(location.search).has('safe');
+const FIXED_DT=1/20;let launchSerial=0,combatRng=()=>Math.random(),battles=0,captures=0,combatLimit=200,unitLimit=12000,frameCount=0,frameWindow=0,longFrames=0,maxFrame=0,drawCost=0,tickCost=0,metricLast=0,safeStartup=new URLSearchParams(location.search).has('safe');
 const idx=(q,r)=>r*N+q,inside=(q,r)=>q>=0&&q<N&&r>=0&&r<N,axial=(q,r)=>({x:q-(r-(r&1))/2,z:r}),distance=(a,b)=>{let x=axial(a.q,a.r),y=axial(b.q,b.r),dx=x.x-y.x,dz=x.z-y.z;return Math.max(Math.abs(dx),Math.abs(dz),Math.abs(dx+dz))};
 function rngFactory(n){let state=n|0;return()=>{state+=0x6D2B79F5;let t=state;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
 function center(q,r){return{x:DX*(q+0.5*(r&1)),y:DY*r}}
 function palette(id){return id===0?'#64b78d':id===-1?'#c1a977': ['#d96f72','#d49a67','#b18ad3','#78a9db','#d58eb0','#89b879'][Math.max(0,id-1)%6]}
-function generate(){resetUnits();let n=Number($('seed').value);seed=Number.isFinite(n)?Math.trunc(n):20261219;$('seed').value=String(seed);const random=rngFactory(seed);cellOwners.fill(-2);bases=[];factions=[];
+function generate(){resetUnits();let n=Number($('seed').value);seed=Number.isFinite(n)?Math.trunc(n):20261219;$('seed').value=String(seed);const random=rngFactory(seed);combatRng=rngFactory(seed^0x4b1d23);battles=0;captures=0;cellOwners.fill(-2);bases=[];factions=[];
  const used=[];function place(q,r,owner,type){let b={q,r,owner,type};bases.push(b);used.push(b);return b}
  const player=place(32,32,0,'main');factions.push({id:0,name:'自軍'});
  // One initial 64x64 region. Four to six enemy factions, each with 2-4 satellites.
@@ -121,7 +125,7 @@ function draw(){const drawStart=performance.now();needsDraw=false;ctx.setTransfo
  for(let r=rmin;r<=rmax;r++){let qmin=Math.max(0,Math.floor(x0/DX-0.5*(r&1))-2),qmax=Math.min(63,Math.ceil(x1/DX-0.5*(r&1))+2);for(let q=qmin;q<=qmax;q++){const c=center(q,r),owner=cellOwners[idx(q,r)];hexPath(c.x,c.y,R-.45);ctx.fillStyle=owner===-2?((q+r)%3===0?'#356747':'#396e4b'):palette(owner);ctx.fill();ctx.strokeStyle=owner===-2?'#264c37':'#263e35';ctx.lineWidth=.9;ctx.stroke();if(selected&&selected.q===q&&selected.r===r){ctx.strokeStyle='#fff1a6';ctx.lineWidth=2.8;ctx.stroke()}}}
  for(const b of bases){let c=center(b.q,b.r);if(c.x<x0-35||c.x>x1+35||c.y<y0-35||c.y>y1+35)continue;ctx.beginPath();ctx.arc(c.x,c.y,b.type==='main'?11:8,0,Math.PI*2);ctx.fillStyle='#162a25';ctx.fill();ctx.strokeStyle='#f9e7ba';ctx.lineWidth=1.7;ctx.stroke();ctx.fillStyle=b.owner===0?'#9de8bb':b.owner===-1?'#f1d998':'#ffc3b5';ctx.beginPath();if(b.type==='main'){ctx.moveTo(c.x,c.y-8);ctx.lineTo(c.x+7,c.y);ctx.lineTo(c.x,c.y+8);ctx.lineTo(c.x-7,c.y)}else ctx.arc(c.x,c.y,4,0,Math.PI*2);ctx.fill()}
  // Draw units as individual moving dots. No sprite assets or external dependencies.
- for(let i=0;i<activeUnits;i++){if(!state[i])continue;let x=ux[i],y=uy[i];if(x<x0-20||x>x1+20||y<y0-20||y>y1+20)continue;ctx.beginPath();ctx.arc(x,y,2.4,0,Math.PI*2);ctx.fillStyle=owner[i]===0?'#fff5c4':'#f2a2a2';ctx.fill()}
+ for(let i=0;i<activeUnits;i++){if(!state[i])continue;let x=ux[i],y=uy[i];if(x<x0-20||x>x1+20||y<y0-20||y>y1+20)continue;ctx.beginPath();ctx.arc(x,y,2.4,0,Math.PI*2);ctx.fillStyle=state[i]===3?'#ffda65':owner[i]===0?'#fff5c4':'#f2a2a2';ctx.fill()}
  ctx.restore();drawCost=performance.now()-drawStart}
 function zoomAt(factor,x,y){const newScale=Math.max(.24,Math.min(3.4,scale*factor)),f=newScale/scale;offsetX=x-(x-offsetX)*f;offsetY=y-(y-offsetY)*f;scale=newScale;updateScale();requestDraw()}
 function local(e){let b=canvas.getBoundingClientRect();return{x:e.clientX-b.left,y:e.clientY-b.top}}
@@ -135,7 +139,7 @@ function updateCommand(){
  $('targetLabel').textContent=targetBase?`${targetBase.owner===0?'味方':targetBase.owner===-1?'中立':'敵'} (${targetBase.q},${targetBase.r})`:'未選択';
  $('defenseLabel').textContent=originBase?`${Math.floor(originBase.defense)} / ${originBase.maxDefense}`:'-';$('reserveHint').textContent=originBase?`現在の防衛力の10%（${Math.ceil(Math.max(0,originBase.defense)*.1)}）を残す。出撃可能数：${availableTroops()}人`:'出撃元を選んでください。';
  $('unitCount').textContent=String(state.reduce((n,x)=>n+(x?1:0),0));
- $('elapsed').textContent=simTime.toFixed(1)+'秒';
+ $('elapsed').textContent=simTime.toFixed(1)+'秒';$('battles').textContent=String(battles);$('captures').textContent=String(captures);
 }
 function status(text){$('commandStatus').textContent=text}
 function returnTo(i,baseIndex){const b=bases[baseIndex];if(!b){state[i]=0;return}const c=center(b.q,b.r);tx[i]=c.x;ty[i]=c.y;destination[i]=baseIndex;state[i]=2}
@@ -156,21 +160,63 @@ function launch(){
   speed[i]=DX*1.5*(.85+((t*1103515245>>>0)%301)/1000);
   owner[i]=originBase.owner;source[i]=originIndex;destination[i]=destIndex;state[i]=1;unitSeed[i]=t;
  }
- originBase.defense-=n;updateCommand();status(`${n}人が出撃しました。敵・中立拠点では戦闘未実装のため偵察後に帰還します。`);requestDraw()
+ originBase.defense-=n;updateCommand();status(`${n}人が出撃しました。敵・中立拠点に到着すると拠点攻撃を開始します。`);requestDraw()
+}
+// Phase-2 combat: one battle roll per attacking unit per tick, at most 200 rolls/tick.
+// Results: win 40% (attacker survives, defense -1), draw 20% (both -1), loss 40% (attacker removed).
+function captureBase(baseIndex,newOwner){
+ const b=bases[baseIndex],previous=b.owner;
+ if(previous===newOwner)return;
+ b.owner=newOwner;captures++;
+ // Only territory originally belonging to this base's old faction changes owner.
+ const radius=b.type==='main'?3:2;
+ for(let r=Math.max(0,b.r-radius);r<=Math.min(63,b.r+radius);r++)
+  for(let q=Math.max(0,b.q-radius-1);q<=Math.min(63,b.q+radius+1);q++)
+   if(distance({q,r},b)<=radius&&cellOwners[idx(q,r)]===previous)cellOwners[idx(q,r)]=newOwner;
+ b.defense=0;
+ // Enemy soldiers already fighting at this base are disbanded; allies enter as defenders.
+ for(let i=0;i<activeUnits;i++)if(state[i]===3&&destination[i]===baseIndex){
+  if(owner[i]===newOwner){b.defense=Math.min(b.maxDefense,b.defense+1)}
+  state[i]=0;
+ }
+ // Units still approaching a now-friendly base will enter on arrival.
+ const opt=$('targetSelect').options[baseIndex+1];
+ if(opt)opt.textContent=`${newOwner===0?'自軍':newOwner===-1?'中立':'敵'+newOwner} ${b.type==='main'?'主拠点':'拠点'} (${b.q},${b.r})`;
+ if(newOwner===0)status(`🏳️ 拠点 (${b.q},${b.r}) を占領しました。`);
+ if(typeof appLog==='function')appLog(`拠点占領 (${b.q},${b.r})：勢力${previous} → 勢力${newOwner}`);
+ requestDraw();
+}
+function resolveBaseBattles(){
+ let processed=0;
+ for(let i=0;i<activeUnits&&processed<combatLimit;i++){
+  if(state[i]!==3)continue;
+  let baseIndex=destination[i],b=bases[baseIndex];
+  if(!b){state[i]=0;continue}
+  if(b.owner===owner[i]){b.defense=Math.min(b.maxDefense,b.defense+1);state[i]=0;continue}
+  if(b.defense<=0){captureBase(baseIndex,owner[i]);continue}
+  processed++;battles++;
+  const roll=combatRng();
+  if(roll<.4){b.defense=Math.max(0,b.defense-1)}
+  else if(roll<.6){b.defense=Math.max(0,b.defense-1);state[i]=0}
+  else state[i]=0;
+  if(b.defense<=0)captureBase(baseIndex,owner[i]);
+ }
 }
 function tick(dt){
  simTime+=dt;
  for(const b of bases){if(b.owner===-1)continue;let regen=b.territory*.5*dt;b.defense=Math.min(b.maxDefense,b.defense+regen)}
  for(let i=0;i<activeUnits;i++){
-  if(!state[i])continue;
+  if(state[i]===0||state[i]===3)continue;
   let dx=tx[i]-ux[i],dy=ty[i]-uy[i],dist=Math.hypot(dx,dy),step=speed[i]*dt;
   if(dist>step&&dist>0){ux[i]+=dx/dist*step;uy[i]+=dy/dist*step;continue}
   let b=bases[destination[i]];
-  if(state[i]===1&&b&&b.owner!==owner[i]){returnTo(i,source[i]);continue}
+  if(state[i]===1&&b&&b.owner!==owner[i]){ux[i]=tx[i];uy[i]=ty[i];state[i]=3;continue}
   if(b&&b.owner===owner[i])b.defense=Math.min(b.maxDefense,b.defense+1);
   state[i]=0;
  }
+ resolveBaseBattles();
 }
+
 function loop(now){if(!lastFrame)lastFrame=now;let frameMs=now-lastFrame;if(frameMs>maxFrame&&frameMs<10000)maxFrame=frameMs;if(frameMs>50&&frameMs<10000)longFrames++;frameCount++;let delta=Math.min(.15,(now-lastFrame)/1000);lastFrame=now;if(!paused&&!document.hidden){simAccumulator+=delta;let ticks=0;while(simAccumulator>=FIXED_DT&&ticks<4){let startTick=performance.now();tick(FIXED_DT);tickCost=performance.now()-startTick;simAccumulator-=FIXED_DT;ticks++}if(ticks){updateCommand();requestDraw()}}if(now-metricLast>=1000){const elapsed=Math.max(1,now-frameWindow);$('metricFps').textContent=(frameCount*1000/elapsed).toFixed(1);$('metricTick').textContent=tickCost.toFixed(2)+' ms';$('metricDraw').textContent=drawCost.toFixed(2)+' ms';$('metricMaxFrame').textContent=maxFrame.toFixed(1)+' ms';$('metricLong').textContent=String(longFrames);frameWindow=now;frameCount=0;metricLast=now;}requestAnimationFrame(loop)}
 
 canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);const p=local(e);pointers.set(e.pointerId,p);dragged=false;if(pointers.size===1)down=p;if(pointers.size===2){const a=[...pointers.values()];gesture={dist:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),scale,center:{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2}}}canvas.classList.add('dragging')});
@@ -258,7 +304,7 @@ if(!safeStartup&&oldMarker?.state==='active'&&Date.now()-oldMarker.time<24*3600*
  $('recoveryInfo').textContent=`前回記録：${new Date(oldMarker.time).toLocaleString('ja-JP')}、兵${oldMarker.units||0}体、上限${oldMarker.limit||'?'}体。異常終了の可能性があります（確定ではありません）。`;
  $('recovery').hidden=false;appLog('前回の中断を検出しました');
 }else writeHeartbeat('active');
-appLog('Ver.0.4.2を起動しました。通常上限は12,000体です。');
+appLog('Ver.0.5を起動しました。通常上限は12,000体です。');
 resize();generate();requestAnimationFrame(loop);
 })();
 </script>
