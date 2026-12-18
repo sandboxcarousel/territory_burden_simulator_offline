@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#172a27"><title>領地侵略シミュレーション Ver.0.4.1</title>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#172a27"><title>領地侵略シミュレーション Ver.0.4.2</title>
 <style>
 *{box-sizing:border-box}html,body{height:100%;margin:0}body{font:14px system-ui,-apple-system,sans-serif;color:#eaf7ee;background:#101e1c}.app{height:100%;min-height:380px;display:flex;flex-direction:column}.top{background:#172e29;padding:12px 15px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid #4c7566}h1{font-size:18px;margin:0}small{color:#b9d1c5}.tag{border:1px solid #668979;border-radius:20px;padding:4px 9px;font-size:12px;color:#c9ead8}.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.tools button,.tools input{font:inherit;border:1px solid #6d9282;border-radius:9px;padding:8px 10px;background:#284b40;color:#fff}.tools button{cursor:pointer}.tools button:hover{background:#376652}.tools button:focus-visible,canvas:focus-visible{outline:3px solid #ffd071}.tools input{width:110px}.layout{display:flex;flex:1;min-height:0}.stage{position:relative;flex:1;min-width:0;background:#19342b;overflow:hidden;touch-action:none}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}canvas.dragging{cursor:grabbing}.legend{position:absolute;left:12px;bottom:12px;background:#132921e8;border:1px solid #527562;border-radius:12px;padding:9px 12px;font-size:12px;pointer-events:none;line-height:1.8}.sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}.side{width:265px;background:#162c26;border-left:1px solid #456758;padding:15px;overflow:auto}.side h2{font-size:16px;margin:4px 0 12px}.metric{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #375548;padding:9px 0}.metric strong{color:#e9cf91}.hint{color:#bdd1c3;font-size:12px;line-height:1.7}.card{background:#234238;border-radius:11px;padding:12px;margin-top:14px}.cmd{font:inherit;background:#3d735b;border:1px solid #8cb99e;border-radius:8px;color:#fff;padding:8px;cursor:pointer}.cmd:focus-visible{outline:3px solid #ffd071}.footer{padding:8px 13px;background:#10231e;color:#b4cbbf;font-size:12px}.note{color:#ffdf9a}.muted{color:#a9c2b6}@media(max-width:720px){.top{padding:9px 11px}.layout{flex-direction:column}.side{width:auto;max-height:190px;border-left:0;border-top:1px solid #456758;padding:9px 12px}.side h2{display:none}.side .card{margin:6px 0}.metric{padding:5px 0}.legend{bottom:7px;left:7px;padding:5px 8px}.stage{min-height:230px}}
 </style><style>
@@ -26,7 +26,30 @@
 <meta name="apple-mobile-web-app-title" content="領地侵略">
 <style>
 .recovery[hidden]{display:none}.recovery{position:fixed;inset:0;z-index:50;background:#000b;display:grid;place-items:center;padding:16px}.recovery-box{max-width:420px;width:100%;max-height:90dvh;overflow:auto;background:#1b382d;border:2px solid #a1c1a5;border-radius:16px;padding:18px;box-shadow:0 15px 40px #0009}.recovery-box h2{margin:0 0 10px;font-size:19px}.recovery-box p{line-height:1.6;color:#d4e7d9}.recovery-box button{display:block;width:100%;margin:9px 0;padding:12px;border-radius:9px;border:1px solid #a3c6ac;background:#35654c;color:white;font:inherit;font-weight:700;cursor:pointer}.recovery-box button:focus-visible{outline:3px solid #f8d77d}.logPanel{position:absolute;right:10px;bottom:10px;z-index:7;max-width:min(440px,80vw);max-height:30dvh;overflow:auto;background:#112a23ec;border:1px solid #638b75;border-radius:10px;padding:8px 10px;font-size:11px;color:#e7f3e9;white-space:pre-wrap;overflow-wrap:anywhere}.logPanel[hidden]{display:none}.logToggle{position:absolute;right:10px;top:max(8px,env(safe-area-inset-top));z-index:8;background:#183b30ee;color:#fff;border:1px solid #91b9a1;border-radius:8px;padding:9px;cursor:pointer}
-</style></head><body><div class="app"><header class="top" id="headerControls"><button class="overlayClose" id="closeSettings" type="button">閉じる ×</button><div><h1>🛡️ 領地侵略シミュレーション <span class="tag">Ver.0.4.1</span></h1><small>六角形マップ・兵の出撃／移動／帰還の試作</small></div><div class="tools"><label for="seed">シード</label><input id="seed" value="20261219" inputmode="numeric" aria-label="乱数シード"><button type="button" id="regen">マップ再生成</button><button type="button" id="home">拠点へ戻る</button><button type="button" id="zoomIn">＋</button><button type="button" id="zoomOut">－</button></div></header><div class="layout"><div class="stage" id="stage"><div class="floatbar" aria-label="ゲーム操作"><button type="button" id="menuToggle" aria-expanded="false" aria-controls="headerControls">☰ 設定</button><button type="button" id="panelToggle" aria-expanded="false" aria-controls="sidePanel">⚔ 出撃</button><button type="button" id="compactHome">⌖</button><button type="button" id="compactPause">Ⅱ</button></div><button class="logToggle" id="logToggle" type="button" aria-expanded="false">ログ</button><div class="logPanel" id="logPanel" hidden role="log" aria-live="off"></div><canvas id="map" tabindex="0" aria-label="六角形マップ。ドラッグで移動、ホイールまたはピンチで拡大縮小"></canvas><div class="legend"><div><span class="sw" style="background:#68bd91"></span>自軍　<span class="sw" style="background:#db7b70"></span>敵軍　<span class="sw" style="background:#d4bb80"></span>中立</div><div>◆ 主拠点　● 配下／中立拠点</div></div></div><aside class="side" id="sidePanel"><button class="overlayClose" id="closePanel" type="button">閉じる ×</button><h2>マップ情報</h2><div class="metric"><span>区画</span><strong>64 × 64</strong></div><div class="metric"><span>生成済み区画</span><strong id="regions">1</strong></div><div class="metric"><span>勢力</span><strong id="factions">-</strong></div><div class="metric"><span>拠点</span><strong id="bases">-</strong></div><div class="metric"><span>倍率</span><strong id="scale">100%</strong></div><div class="card commandCard"><strong>出撃指示</strong><p class="hint">自軍の拠点を出撃元として、マップ上の別の拠点をタップして目標に指定します。</p>
+</style><style id="viewport-fix">
+/* The map occupies the whole viewport; the top bar and side panel are overlays only. */
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10231e}
+.app{position:fixed;inset:0;width:100%;height:100%;height:100dvh;min-height:0;display:block;overflow:hidden}
+.layout{position:absolute;inset:0;display:block;width:100%;height:100%;min-height:0}
+.stage{position:absolute;inset:0;width:100%;height:100%;min-height:0;overflow:hidden}
+#map{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:fill;touch-action:none}
+.top{display:none;position:absolute;top:0;left:0;right:0;z-index:12;max-height:min(65dvh,390px);overflow:auto;background:#152f27f7;padding:12px 18px;box-shadow:0 8px 25px #0008}
+.top.is-open{display:flex}
+.overlayClose{display:block;background:#416e59;color:#fff;border:1px solid #a4c9b0;border-radius:8px;padding:8px;cursor:pointer}
+.floatbar{display:flex;top:max(7px,env(safe-area-inset-top));left:max(7px,env(safe-area-inset-left))}
+.side{display:none;position:absolute;z-index:11;top:0;right:0;bottom:0;width:min(340px,82vw);max-height:none;overflow:auto;background:#142e26f7;border-left:2px solid #67967d;padding:max(60px,env(safe-area-inset-top)) 12px 18px;box-shadow:-8px 0 30px #0008}
+.side.is-open{display:block}.side h2{display:none}
+.side .metric:not(.commandCard .metric),.side > .card:not(.commandCard),.side > .hint{display:none}
+.side .commandCard{margin-top:12px}.footer{display:none}
+.legend{bottom:max(7px,env(safe-area-inset-bottom));left:max(7px,env(safe-area-inset-left))}
+@media(max-width:720px){.stage{min-height:0}.side{max-height:none}.top{padding:10px 12px}.floatbar button{min-height:39px}}
+.rotatePrompt[hidden]{display:none!important}
+.rotatePrompt{position:absolute;inset:0;z-index:16;background:#0f2922ed;color:#fff5d6;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
+.rotatePrompt .box{max-width:360px;border:1px solid #7ba58a;background:#1b4031;border-radius:16px;padding:24px;box-shadow:0 10px 30px #0006}
+.rotatePrompt strong{display:block;font-size:19px;margin-bottom:12px}.rotatePrompt p{line-height:1.6}
+.rotatePrompt button{padding:11px 20px;background:#d2a35c;color:#17271e;border:0;border-radius:9px;font-weight:700}
+@media(orientation:landscape){.rotatePrompt{display:none!important}}
+</style></head><body><div class="app"><div id="rotatePrompt" class="rotatePrompt" hidden role="status"><div class="box"><strong>↻ 横向きでのプレイをおすすめします</strong><p>iPhoneを横向きにしてください。画面を回転してもマップの形は維持されます。</p><button type="button" id="continuePortrait">縦向きのまま続ける</button></div></div><header class="top" id="headerControls"><button class="overlayClose" id="closeSettings" type="button">閉じる ×</button><div><h1>🛡️ 領地侵略シミュレーション <span class="tag">Ver.0.4.2</span></h1><small>六角形マップ・兵の出撃／移動／帰還の試作</small></div><div class="tools"><label for="seed">シード</label><input id="seed" value="20261219" inputmode="numeric" aria-label="乱数シード"><button type="button" id="regen">マップ再生成</button><button type="button" id="home">拠点へ戻る</button><button type="button" id="zoomIn">＋</button><button type="button" id="zoomOut">－</button></div></header><div class="layout"><div class="stage" id="stage"><div class="floatbar" aria-label="ゲーム操作"><button type="button" id="menuToggle" aria-expanded="false" aria-controls="headerControls">☰ 設定</button><button type="button" id="panelToggle" aria-expanded="false" aria-controls="sidePanel">⚔ 出撃</button><button type="button" id="compactHome">⌖</button><button type="button" id="compactPause">Ⅱ</button></div><button class="logToggle" id="logToggle" type="button" aria-expanded="false">ログ</button><div class="logPanel" id="logPanel" hidden role="log" aria-live="off"></div><canvas id="map" tabindex="0" aria-label="六角形マップ。ドラッグで移動、ホイールまたはピンチで拡大縮小"></canvas><div class="legend"><div><span class="sw" style="background:#68bd91"></span>自軍　<span class="sw" style="background:#db7b70"></span>敵軍　<span class="sw" style="background:#d4bb80"></span>中立</div><div>◆ 主拠点　● 配下／中立拠点</div></div></div><aside class="side" id="sidePanel"><button class="overlayClose" id="closePanel" type="button">閉じる ×</button><h2>マップ情報</h2><div class="metric"><span>区画</span><strong>64 × 64</strong></div><div class="metric"><span>生成済み区画</span><strong id="regions">1</strong></div><div class="metric"><span>勢力</span><strong id="factions">-</strong></div><div class="metric"><span>拠点</span><strong id="bases">-</strong></div><div class="metric"><span>倍率</span><strong id="scale">100%</strong></div><div class="card commandCard"><strong>出撃指示</strong><p class="hint">自軍の拠点を出撃元として、マップ上の別の拠点をタップして目標に指定します。</p>
 <div class="metric"><span>出撃元</span><strong id="originLabel">自軍主拠点</strong></div>
 <div class="metric"><span>防衛力</span><strong id="defenseLabel">-</strong></div>
 <div class="metric"><span>目標</span><strong id="targetLabel">未選択</strong></div><label class="hint" for="targetSelect">目標拠点を選択</label><select id="targetSelect" aria-label="目標拠点" style="width:100%;margin:5px 0 9px;padding:9px;background:#102a23;color:#fff;border:1px solid #719985;border-radius:8px"><option value="">目標を選んでください</option></select>
@@ -34,7 +57,7 @@
 <div class="quickTroops" role="group" aria-label="防衛力に対する出撃割合"><button type="button" data-percent="25">25%</button><button type="button" data-percent="50">50%</button><button type="button" data-percent="100">100%</button></div>
 <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="cmd" id="launch" type="button">出撃</button><button class="cmd" id="retreat" type="button">全兵撤退</button><button class="cmd" id="pause" type="button">一時停止</button></div>
 <div class="metric"><span>移動中の兵</span><strong id="unitCount">0</strong></div><div class="metric"><span>経過時間</span><strong id="elapsed">0.0秒</strong></div><p class="hint" id="commandStatus" aria-live="polite">目標拠点を選んでください。</p></div>
-<div class="card metricsCard"><strong>負荷計測（Ver.0.4.1）</strong>
+<div class="card metricsCard"><strong>負荷計測（Ver.0.4.2）</strong>
 <div class="metric"><span>FPS</span><strong id="metricFps">--</strong></div>
 <div class="metric"><span>更新時間</span><strong id="metricTick">-- ms</strong></div>
 <div class="metric"><span>描画時間</span><strong id="metricDraw">-- ms</strong></div>
@@ -47,7 +70,7 @@
 <div><button class="cmd" type="button" id="loadConfig">コードを読み込む</button><button class="cmd" type="button" id="safeMode">安全設定</button></div>
 <p class="hint" id="metricStatus" aria-live="polite">計測は約1秒ごとに更新します。</p>
 </div>
-<div class="card"><strong id="selected">マスをタップして選択</strong><p id="detail" class="hint">自軍の主拠点を中心に表示します。ピンチ／ホイールで拡大縮小できます。</p></div><p class="hint">初期表示はプレイヤー主拠点を含む1区画です。視界に応じた隣接区画の生成は後続バージョンで実装します。</p><p class="hint note">Ver.0.4.1では兵の移動と防衛力の増減を確認できます。戦闘・拠点占領・敵AIは未実装です。PWAには対応しています。負荷計測と手動の安全設定を追加しました。</p></aside></div><footer class="footer">PC: ドラッグ／ホイール　iPhone: 1本指ドラッグ／2本指ピンチ　マスをタップすると情報を表示</footer></div>
+<div class="card"><strong id="selected">マスをタップして選択</strong><p id="detail" class="hint">自軍の主拠点を中心に表示します。ピンチ／ホイールで拡大縮小できます。</p></div><p class="hint">初期表示はプレイヤー主拠点を含む1区画です。視界に応じた隣接区画の生成は後続バージョンで実装します。</p><p class="hint note">Ver.0.4.2では兵の移動と防衛力の増減を確認できます。戦闘・拠点占領・敵AIは未実装です。PWAには対応しています。負荷計測と手動の安全設定を追加しました。</p></aside></div><footer class="footer">PC: ドラッグ／ホイール　iPhone: 1本指ドラッグ／2本指ピンチ　マスをタップすると情報を表示</footer></div>
 <div class="recovery" id="recovery" hidden><section class="recovery-box" role="dialog" aria-modal="true" aria-labelledby="recoveryTitle"><h2 id="recoveryTitle">前回の動作が中断された可能性があります</h2><p id="recoveryInfo">前回の記録を確認してください。</p><button type="button" id="recoverPrevious">前回の設定で起動</button><button type="button" id="recoverReduced">制限を強めて起動（100体）</button><button type="button" id="recoverDefault">初期設定で起動（12,000体）</button></section></div>
 <script>
 (()=>{'use strict';
@@ -79,7 +102,18 @@ function generate(){resetUnits();let n=Number($('seed').value);seed=Number.isFin
  for(const b of bases){b.territory=b.type==='main'?37:19;b.maxDefense=b.territory*100;b.defense=b.maxDefense*.5}activeUnits=CAP;$('targetSelect').replaceChildren(new Option('目標を選んでください',''),...bases.map((b,i)=>new Option(`${b.owner===0?'自軍':b.owner===-1?'中立':'敵'+b.owner} ${b.type==='main'?'主拠点':'拠点'} (${b.q},${b.r})`,String(i))));$('regions').textContent='1';$('factions').textContent=String(factions.length);$('bases').textContent=String(bases.length);selected=null;$('selected').textContent='マスをタップして選択';$('detail').textContent='シード '+seed+'。初期領地と拠点を生成しました。';originBase=bases[0];targetBase=null;$('targetSelect').value='';updateCommand();home();requestDraw()}
 function home(){const p=center(32,32);scale=Math.min(1.05,Math.max(.52,Math.min(viewW,viewH)/760));offsetX=viewW/2-p.x*scale;offsetY=viewH/2-p.y*scale;updateScale();requestDraw()}
 function updateScale(){$('scale').textContent=Math.round(scale*100)+'%'}
-function resize(){const box=stage.getBoundingClientRect();viewW=Math.max(1,box.width);viewH=Math.max(1,box.height);dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(viewW*dpr);canvas.height=Math.round(viewH*dpr);requestDraw()}
+function resize(){
+ const box=stage.getBoundingClientRect();
+ const nextW=Math.max(1,box.width),nextH=Math.max(1,box.height);
+ if(Math.abs(nextW-viewW)<0.5&&Math.abs(nextH-viewH)<0.5&&canvas.width===Math.round(nextW*Math.min(window.devicePixelRatio||1,2)))return;
+ const focusX=viewW>0?(viewW/2-offsetX)/scale:null;
+ const focusY=viewH>0?(viewH/2-offsetY)/scale:null;
+ viewW=nextW;viewH=nextH;dpr=Math.min(window.devicePixelRatio||1,2);
+ canvas.style.width=viewW+'px';canvas.style.height=viewH+'px';
+ canvas.width=Math.round(viewW*dpr);canvas.height=Math.round(viewH*dpr);
+ if(focusX!==null){offsetX=viewW/2-focusX*scale;offsetY=viewH/2-focusY*scale}
+ requestDraw();
+}
 function requestDraw(){if(needsDraw)return;needsDraw=true;requestAnimationFrame(draw)}
 function hexPath(x,y,r){ctx.beginPath();for(let k=0;k<6;k++){let a=(60*k-90)*Math.PI/180,px=x+r*Math.cos(a),py=y+r*Math.sin(a);if(k===0)ctx.moveTo(px,py);else ctx.lineTo(px,py)}ctx.closePath()}
 function draw(){const drawStart=performance.now();needsDraw=false;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,viewW,viewH);ctx.fillStyle='#18372d';ctx.fillRect(0,0,viewW,viewH);ctx.save();ctx.translate(offsetX,offsetY);ctx.scale(scale,scale);
@@ -152,8 +186,23 @@ document.querySelectorAll('[data-percent]').forEach(button=>button.addEventListe
  status(`出撃可能数 ${availableTroops()} の ${pct}%：${amount}人を入力しました。`);
 }));
 $('targetSelect').addEventListener('change',()=>{const i=Number($('targetSelect').value);targetBase=$('targetSelect').value===''?null:bases[i];updateCommand();status(targetBase?'目標を設定しました。出撃人数を選んでください。':'目標を選択してください。')});$('launch').addEventListener('click',launch);$('retreat').addEventListener('click',()=>{for(let i=0;i<activeUnits;i++)if(state[i])returnTo(i,source[i]);status('移動中の兵に撤退を指示しました。');requestDraw()});$('pause').addEventListener('click',()=>{paused=!paused;$('pause').textContent=paused?'再開':'一時停止';status(paused?'シミュレーションを一時停止しました。':'シミュレーションを再開しました。')});$('regen').addEventListener('click',generate);$('home').addEventListener('click',home);$('zoomIn').addEventListener('click',()=>zoomAt(1.25,viewW/2,viewH/2));$('zoomOut').addEventListener('click',()=>zoomAt(.8,viewW/2,viewH/2));window.addEventListener('resize',resize);
+if('ResizeObserver' in window)new ResizeObserver(()=>resize()).observe(stage);
+let rotateRaf=0;
+function scheduleOrientationResize(){cancelAnimationFrame(rotateRaf);rotateRaf=requestAnimationFrame(()=>{resize();setTimeout(resize,120);setTimeout(resize,400)})}
+window.addEventListener('orientationchange',scheduleOrientationResize);
+if(window.visualViewport)window.visualViewport.addEventListener('resize',scheduleOrientationResize);
+
 // Compact landscape UI: controls are overlay panels, leaving the map full-screen.
 const headerControls=$('headerControls'),sidePanel=$('sidePanel');
+let portraitDismissed=false;
+function updatePortraitPrompt(){const portrait=window.innerHeight>window.innerWidth;
+ $('rotatePrompt').hidden=!portrait||portraitDismissed;
+ if(!portrait)portraitDismissed=false;
+}
+$('continuePortrait').addEventListener('click',()=>{portraitDismissed=true;updatePortraitPrompt()});
+window.addEventListener('resize',updatePortraitPrompt);
+window.addEventListener('orientationchange',()=>setTimeout(updatePortraitPrompt,150));
+updatePortraitPrompt();
 function closeOverlay(){headerControls.classList.remove('is-open');sidePanel.classList.remove('is-open');$('menuToggle').setAttribute('aria-expanded','false');$('panelToggle').setAttribute('aria-expanded','false')}
 function toggleOverlay(which){let panel=which==='menu'?headerControls:sidePanel,other=which==='menu'?sidePanel:headerControls,button=which==='menu'?$('menuToggle'):$('panelToggle'),otherButton=which==='menu'?$('panelToggle'):$('menuToggle');let next=!panel.classList.contains('is-open');other.classList.remove('is-open');otherButton.setAttribute('aria-expanded','false');panel.classList.toggle('is-open',next);button.setAttribute('aria-expanded',String(next))}
 $('closeSettings').addEventListener('click',closeOverlay);$('closePanel').addEventListener('click',closeOverlay);$('menuToggle').addEventListener('click',()=>toggleOverlay('menu'));
@@ -209,7 +258,7 @@ if(!safeStartup&&oldMarker?.state==='active'&&Date.now()-oldMarker.time<24*3600*
  $('recoveryInfo').textContent=`前回記録：${new Date(oldMarker.time).toLocaleString('ja-JP')}、兵${oldMarker.units||0}体、上限${oldMarker.limit||'?'}体。異常終了の可能性があります（確定ではありません）。`;
  $('recovery').hidden=false;appLog('前回の中断を検出しました');
 }else writeHeartbeat('active');
-appLog('Ver.0.4.1を起動しました。通常上限は12,000体です。');
+appLog('Ver.0.4.2を起動しました。通常上限は12,000体です。');
 resize();generate();requestAnimationFrame(loop);
 })();
 </script>
